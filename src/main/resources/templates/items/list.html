@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Shop')}"></head>
 <body class="d-flex flex-column min-vh-100">
 <nav th:replace="~{fragments/layout :: navbar('items')}"></nav>
@@ -74,8 +74,10 @@
           <span class="badge text-bg-secondary mb-2" th:text="${item.petType}">DOG</span>
           <p class="fw-bold mb-0" th:text="'$' + ${#numbers.formatDecimal(item.price, 1, 2)}">$0.00</p>
         </div>
-        <div class="card-footer bg-white border-0">
-          <a class="btn btn-sm btn-outline-primary w-100" th:href="@{/items/{id}(id=${item.id})}">View</a>
+        <div class="card-footer bg-white border-0 d-flex gap-2">
+          <a class="btn btn-sm btn-outline-primary flex-grow-1" th:href="@{/items/{id}(id=${item.id})}">View</a>
+          <a class="btn btn-sm btn-outline-secondary" sec:authorize="hasAnyRole('ADMIN','STAFF')"
+             th:href="@{/items/{id}/edit(id=${item.id})}">Edit</a>
         </div>
       </div>
     </div>

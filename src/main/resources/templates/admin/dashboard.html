@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+
+<main class="container flex-grow-1 my-4">
+  <h1 class="h3 mb-1">Admin area</h1>
+  <p class="text-muted mb-4">Manage the PawCart catalog. Only administrators can see this section.</p>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="card admin-stat h-100"><div class="card-body">
+        <div class="admin-stat-number" th:text="${itemCount}">0</div>
+        <div class="text-muted">Items in catalog</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card admin-stat h-100"><div class="card-body">
+        <div class="admin-stat-number" th:text="${brandCount}">0</div>
+        <div class="text-muted">Brands</div>
+      </div></div>
+    </div>
+    <div class="col-12 col-md-4">
+      <div class="card admin-stat h-100"><div class="card-body">
+        <div class="admin-stat-number" th:text="${accountCount}">0</div>
+        <div class="text-muted">User accounts</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-primary" th:href="@{/admin/items}">Manage items</a>
+    <a class="btn btn-outline-primary" th:href="@{/items/new}">Add item</a>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
