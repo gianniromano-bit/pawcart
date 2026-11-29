@@ -8,6 +8,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/items")
@@ -31,7 +32,8 @@ public class ItemController {
     }
 
     @PostMapping
-    String save(@Valid @ModelAttribute("itemForm") ItemForm f, BindingResult br, Model m) {
+    String save(@Valid @ModelAttribute("itemForm") ItemForm f, BindingResult br, Model m,
+                RedirectAttributes ra) {
         Brand brand = f.getBrandId() == null ? null : brands.findById(f.getBrandId()).orElse(null);
         Category cat = f.getCategoryId() == null ? null : categories.findById(f.getCategoryId()).orElse(null);
         if (f.getBrandId() != null && brand == null) br.rejectValue("brandId", "invalid", "Unknown brand");
@@ -49,7 +51,9 @@ public class ItemController {
         i.setImageUrl(f.getImageUrl());
         i.setBrand(brand);
         i.setCategory(cat);
-        return "redirect:/items/" + items.save(i).getId();
+        Item saved = items.save(i);
+        ra.addFlashAttribute("message", "Item saved.");
+        return "redirect:/items/" + saved.getId();
     }
 
     @GetMapping("/{id}")
