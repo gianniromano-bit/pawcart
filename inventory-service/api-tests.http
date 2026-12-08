@@ -1,0 +1,75 @@
+### Needs the "REST Client" VS Code extension. Click "Send Request" above each block.
+
+GET http://localhost:8081/api/ping
+
+### Summary (custom endpoint)
+GET http://localhost:8081/api/stock/summary
+
+### Summary for one centre, low and out only
+GET http://localhost:8081/api/stock/summary?centreId=1&lowOnly=true
+
+### List with filters
+GET http://localhost:8081/api/stock-levels?status=LOW
+
+### One record
+GET http://localhost:8081/api/stock-levels/1
+
+### Create (201)
+POST http://localhost:8081/api/stock-levels
+Content-Type: application/json
+
+{ "itemId": 9, "sku": "TEST-01", "itemName": "Test Item", "centreId": 1, "quantity": 20, "reorderLevel": 5 }
+
+### Create with bad data (400)
+POST http://localhost:8081/api/stock-levels
+Content-Type: application/json
+
+{ "itemId": 9, "sku": "", "itemName": "Test Item", "centreId": 1, "quantity": -1, "reorderLevel": 5 }
+
+### Duplicate (409)
+POST http://localhost:8081/api/stock-levels
+Content-Type: application/json
+
+{ "itemId": 1, "sku": "RC-DOG-10", "itemName": "Dry Dog Food 10kg", "centreId": 1, "quantity": 5, "reorderLevel": 5 }
+
+### Unknown centre (404)
+POST http://localhost:8081/api/stock-levels
+Content-Type: application/json
+
+{ "itemId": 9, "sku": "TEST-01", "itemName": "Test Item", "centreId": 99, "quantity": 5, "reorderLevel": 5 }
+
+### Update
+PUT http://localhost:8081/api/stock-levels/1
+Content-Type: application/json
+
+{ "itemId": 1, "sku": "RC-DOG-10", "itemName": "Dry Dog Food 10kg", "centreId": 1, "quantity": 50, "reorderLevel": 10 }
+
+### Adjust (-5)
+PATCH http://localhost:8081/api/stock-levels/1/adjust
+Content-Type: application/json
+
+{ "delta": -5 }
+
+### Adjust too far (409)
+PATCH http://localhost:8081/api/stock-levels/1/adjust
+Content-Type: application/json
+
+{ "delta": -9999 }
+
+### Delete one record (204)
+DELETE http://localhost:8081/api/stock-levels/10
+
+### Delete all stock for an item (204)
+DELETE http://localhost:8081/api/stock-levels/by-item/9
+
+### Centres
+GET http://localhost:8081/api/centres
+
+### Create centre
+POST http://localhost:8081/api/centres
+Content-Type: application/json
+
+{ "name": "North Hub", "city": "Sudbury", "province": "ON" }
+
+### Delete centre that still has stock (409)
+DELETE http://localhost:8081/api/centres/1
