@@ -19,6 +19,8 @@
 
   <!-- Flash message after delete -->
   <div class="alert alert-success" th:if="${message != null}" th:text="${message}">Item deleted.</div>
+  <!-- Inventory service problem after delete (stock lines not removed) -->
+  <div class="alert alert-warning" th:if="${warning != null}" th:text="${warning}">Warning</div>
 
   <div class="alert alert-info" th:if="${items.empty}">There are no items yet.</div>
 

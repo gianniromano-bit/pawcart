@@ -7,6 +7,8 @@
 <main class="container flex-grow-1 my-4" style="max-width:720px">
   <!-- Flash message after add / edit -->
   <div class="alert alert-success" th:if="${message != null}" th:text="${message}">Item saved.</div>
+  <!-- Inventory service problem after add (stock line not created) -->
+  <div class="alert alert-warning" th:if="${warning != null}" th:text="${warning}">Warning</div>
 
   <h1 class="h3" th:text="${item.name}"></h1>
   <p th:text="${item.description}"></p>

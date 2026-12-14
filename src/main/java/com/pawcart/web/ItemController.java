@@ -1,5 +1,6 @@
 package com.pawcart.web;
 
+import com.pawcart.inventory.InventoryClient;
 import com.pawcart.model.*;
 import com.pawcart.repository.*;
 import jakarta.validation.Valid;
@@ -7,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -17,6 +19,7 @@ public class ItemController {
     private final ItemRepository items;
     private final BrandRepository brands;
     private final CategoryRepository categories;
+    private final InventoryClient inventory;
 
     private void options(Model m) {
         m.addAttribute("brands", brands.findAll());
@@ -53,6 +56,14 @@ public class ItemController {
         i.setCategory(cat);
         Item saved = items.save(i);
         ra.addFlashAttribute("message", "Item saved.");
+        // Create the starting stock line in the Inventory service. If it is down the item is
+        // still saved; we just warn (RestClientException covers timeouts, refused and 4xx/5xx).
+        try {
+            inventory.createStock(saved);
+        } catch (RestClientException e) {
+            ra.addFlashAttribute("warning", "The item was saved, but its stock line was not created: "
+                    + InventoryClient.describe(e) + ".");
+        }
         return "redirect:/items/" + saved.getId();
     }
 
