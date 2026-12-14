@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventory')}"></head>
+<body class="d-flex flex-column min-vh-100">
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+
+<main class="container flex-grow-1 my-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a th:href="@{/admin}">Admin</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Inventory</li>
+    </ol>
+  </nav>
+
+  <h1 class="h3 mb-1">Inventory</h1>
+  <p class="text-muted mb-4">Live stock from the Inventory service (distribution centres).</p>
+
+  <!-- Shown when the Inventory service cannot be reached; the rest of PawCart keeps working -->
+  <div class="alert alert-danger d-flex align-items-start gap-3" role="alert" th:if="${inventoryError != null}">
+    <div class="fs-3 lh-1">⚠️</div>
+    <div>
+      <div class="fw-bold" th:text="${inventoryOffline} ? 'Inventory service offline' : 'Inventory service problem'">Inventory service offline</div>
+      <div th:if="${inventoryOffline}">
+        Stock data can't be loaded right now. Start <code>inventory-service</code> (port 8081) and refresh this page.
+        Everything else in PawCart still works.
+      </div>
+      <div th:unless="${inventoryOffline}" th:text="${inventoryError}">Details</div>
+    </div>
+  </div>
+
+  <th:block th:if="${summary != null}">
+    <!-- Summary tiles -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card admin-stat h-100"><div class="card-body">
+          <div class="admin-stat-number" th:text="${summary.totalUnits}">0</div>
+          <div class="text-muted">Units in stock</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card admin-stat h-100"><div class="card-body">
+          <div class="admin-stat-number" th:text="${summary.totalLines}">0</div>
+          <div class="text-muted">Stock lines</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card admin-stat h-100"><div class="card-body">
+          <div class="admin-stat-number text-warning" th:text="${summary.lowStockCount}">0</div>
+          <div class="text-muted">Low stock</div>
+        </div></div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card admin-stat h-100"><div class="card-body">
+          <div class="admin-stat-number text-danger" th:text="${summary.outOfStockCount}">0</div>
+          <div class="text-muted">Out of stock</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- Per centre -->
+    <h2 class="h5">By distribution centre</h2>
+    <div class="table-responsive mb-4">
+      <table class="table table-sm align-middle admin-table">
+        <thead class="table-light">
+          <tr><th>Centre</th><th class="text-end">Lines</th><th class="text-end">Units</th>
+              <th class="text-end">Low</th><th class="text-end">Out</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="c : ${summary.byCentre}">
+            <td th:text="${c.centreName}">Centre</td>
+            <td class="text-end" th:text="${c.lines}">0</td>
+            <td class="text-end" th:text="${c.totalUnits}">0</td>
+            <td class="text-end" th:text="${c.lowStockCount}">0</td>
+            <td class="text-end" th:text="${c.outOfStockCount}">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Needs attention -->
+    <h2 class="h5">Needs attention</h2>
+    <div class="alert alert-success" th:if="${#lists.isEmpty(summary.lowStockItems)}">
+      Nothing is low or out of stock.
+    </div>
+    <ul class="list-group mb-4" th:unless="${#lists.isEmpty(summary.lowStockItems)}">
+      <li class="list-group-item d-flex justify-content-between align-items-center"
+          th:each="s : ${summary.lowStockItems}">
+        <span>
+          <strong th:text="${s.itemName}">Item</strong>
+          <span class="text-muted small" th:text="'· ' + ${s.sku} + ' · ' + ${s.centreName}">sku · centre</span>
+        </span>
+        <span>
+          <span class="me-2" th:text="${s.quantity} + ' left (reorder at ' + ${s.reorderLevel} + ')'">0 left</span>
+          <span class="badge" th:classappend="${s.status == 'OUT'} ? 'text-bg-danger' : 'text-bg-warning'"
+                th:text="${s.status}">LOW</span>
+        </span>
+      </li>
+    </ul>
+  </th:block>
+
+  <!-- All stock lines, filterable by status -->
+  <th:block th:if="${stock != null}">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h2 class="h5 mb-0">All stock levels</h2>
+      <div class="btn-group btn-group-sm" role="group" aria-label="Filter by status">
+        <a class="btn btn-outline-secondary" th:classappend="${status == null} ? 'active'" th:href="@{/admin/inventory}">All</a>
+        <a class="btn btn-outline-secondary" th:classappend="${status == 'OK'} ? 'active'" th:href="@{/admin/inventory(status='OK')}">OK</a>
+        <a class="btn btn-outline-secondary" th:classappend="${status == 'LOW'} ? 'active'" th:href="@{/admin/inventory(status='LOW')}">Low</a>
+        <a class="btn btn-outline-secondary" th:classappend="${status == 'OUT'} ? 'active'" th:href="@{/admin/inventory(status='OUT')}">Out</a>
+      </div>
+    </div>
+
+    <div class="alert alert-info" th:if="${#lists.isEmpty(stock)}">No stock lines match this filter.</div>
+    <div class="table-responsive" th:unless="${#lists.isEmpty(stock)}">
+      <table class="table table-hover align-middle admin-table">
+        <thead class="table-light">
+          <tr><th>Item</th><th>SKU</th><th>Centre</th><th class="text-end">Qty</th>
+              <th class="text-end">Reorder at</th><th>Status</th><th>Updated</th></tr>
+        </thead>
+        <tbody>
+          <tr th:each="s : ${stock}">
+            <td th:text="${s.itemName}">Item</td>
+            <td th:text="${s.sku}">SKU</td>
+            <td th:text="${s.centreName}">Centre</td>
+            <td class="text-end" th:text="${s.quantity}">0</td>
+            <td class="text-end" th:text="${s.reorderLevel}">0</td>
+            <td><span class="badge"
+                      th:classappend="${s.status == 'OUT'} ? 'text-bg-danger' : (${s.status == 'LOW'} ? 'text-bg-warning' : 'text-bg-success')"
+                      th:text="${s.status}">OK</span></td>
+            <td class="text-muted small" th:text="${#temporals.format(s.lastUpdated, 'yyyy-MM-dd HH:mm')}">date</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </th:block>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

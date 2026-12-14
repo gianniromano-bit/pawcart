@@ -35,6 +35,8 @@ public class SecurityConfig {
                 // anyone can browse items
                 .requestMatchers(antMatcher(HttpMethod.GET, "/items"),
                         antMatcher(HttpMethod.GET, "/items/*")).permitAll()
+                // ADMIN only: inventory dashboard (calls the Inventory service). Also covered by /admin/**.
+                .requestMatchers(antMatcher("/admin/inventory")).hasRole("ADMIN")
                 // ADMIN only: admin area, REST API, H2 console
                 .requestMatchers(antMatcher("/admin/**"), antMatcher("/api/**"),
                         antMatcher("/h2-console/**")).hasRole("ADMIN")

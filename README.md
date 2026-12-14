@@ -33,3 +33,14 @@ Demo accounts (created at startup):
 | admin | Admin123! | ADMIN |
 | staff | Staff123! | STAFF |
 | customer | Customer123! | CUSTOMER |
+
+## Inventory microservice (Deliverable 3)
+Stock levels and distribution centres live in `inventory-service` (port 8081, its own H2 DB). PawCart calls it with `RestTemplate` (2 second timeouts, see `com.pawcart.inventory`).
+
+- Creating an item POSTs a starting stock line to `/api/stock-levels` (centre, quantity and reorder level come from `inventory.*` in `application.properties`; default is centre 1, quantity 0, reorder level 10)
+- Deleting an item calls `DELETE /api/stock-levels/by-item/{id}`
+- ADMIN dashboard at `/admin/inventory` shows `/api/stock/summary` and `/api/stock-levels` (status filter)
+- If the service is down, PawCart keeps working: the dashboard shows an "Inventory service offline" banner and add/delete show a warning instead of failing
+- The local `Inventory` and `DistributionCentre` entities were removed from the main app
+
+Run both apps: start `inventory-service` first (`mvn spring-boot:run` inside that folder), then PawCart. Restart both together, because each one rebuilds its own database on start and item ids must match.

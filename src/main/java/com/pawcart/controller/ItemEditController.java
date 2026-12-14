@@ -1,5 +1,6 @@
 package com.pawcart.controller;
 
+import com.pawcart.inventory.InventoryClient;
 import com.pawcart.model.Brand;
 import com.pawcart.model.Category;
 import com.pawcart.model.Item;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -38,6 +40,7 @@ public class ItemEditController {
     private final BrandRepository brands;
     private final CategoryRepository categories;
     private final ItemAdminService adminService;
+    private final InventoryClient inventory;
 
     private void options(Model m) {
         m.addAttribute("brands", brands.findAll());
@@ -99,8 +102,15 @@ public class ItemEditController {
 
     @PostMapping("/{id}/delete")
     String delete(@PathVariable Long id, RedirectAttributes ra) {
-        String name = adminService.delete(id);
+        String name = adminService.delete(id); // local delete is committed before we call the service
         ra.addFlashAttribute("message", "Deleted \"" + name + "\".");
+        try {
+            inventory.deleteStockForItem(id);
+        } catch (RestClientException e) {
+            ra.addFlashAttribute("warning", "The item was deleted, but its stock lines were not removed from "
+                    + "the Inventory service (" + InventoryClient.describe(e) + "). Stock for item " + id
+                    + " may still be listed there.");
+        }
         return "redirect:/admin/items";
     }
 }
